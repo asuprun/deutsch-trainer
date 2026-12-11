@@ -31,17 +31,21 @@ export type CompareResult = 'exact' | 'close' | 'almost' | 'wrong';
 
 /**
  * Сравнивает ответ пользователя с правильным.
- * Правильный ответ может содержать варианты через «,» или «/».
+ * Правильный ответ может содержать варианты через «,», «/» или «;».
  */
 export function compareAnswer(input: string, correct: string): CompareResult {
   const a = normalize(input);
   if (!a) return 'wrong';
 
   // Разбиваем правильный ответ на варианты
-  const variants = correct
-    .split(/[,/]/)
-    .map((v) => normalize(v))
-    .filter(Boolean);
+  // Пояснения в скобках необязательны: «отказываться (от чего-либо)» принимает и «отказываться»
+  const ohneKlammern = correct.replace(/\([^)]*\)/g, ' ');
+  const variants = [...new Set(
+    [correct, ohneKlammern]
+      .flatMap((s) => s.split(/[,/;]/))
+      .map((v) => normalize(v))
+      .filter(Boolean),
+  )];
 
   // Точное совпадение хотя бы с одним вариантом
   if (variants.some((v) => v === a)) return 'exact';
