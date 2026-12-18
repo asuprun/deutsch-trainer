@@ -33,6 +33,8 @@ export default function LoginPage() {
         const code = data?.error?.code;
         if (code === 'INVALID_PASSWORD') {
           setError(t('login_error_invalid'));
+        } else if (code === 'TOO_MANY_ATTEMPTS') {
+          setError(t('login_error_locked'));
         } else if (code === 'SERVER_MISCONFIGURED') {
           setError(t('login_error_config'));
         } else {
