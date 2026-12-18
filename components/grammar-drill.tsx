@@ -242,6 +242,7 @@ export function GrammarDrill({ count, topic, onExit }: Props) {
                 </div>
                 {!ok && <p className="text-sm font-medium">{fullSentence(current)}</p>}
                 {ok && current.kind === 'build' && <p className="text-sm text-muted-foreground">{current.de}</p>}
+                {current.tr && <p className="text-sm italic text-muted-foreground">{current.tr}</p>}
                 <p className="text-sm text-muted-foreground">{current.reason}</p>
               </div>
             )}
