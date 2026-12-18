@@ -14,10 +14,11 @@ export type DrillTopic =
   | 'wordorder'
   | 'modal'
   | 'konj2'
+  | 'konj2modal'
   | 'relative'
   | 'infzu';
 
-export const DRILL_TOPICS: DrillTopic[] = ['tenses', 'passive', 'conj', 'wordorder', 'modal', 'konj2', 'relative', 'infzu'];
+export const DRILL_TOPICS: DrillTopic[] = ['tenses', 'passive', 'conj', 'wordorder', 'modal', 'konj2', 'konj2modal', 'relative', 'infzu'];
 
 export type DrillItem = {
   id: string;
@@ -213,6 +214,56 @@ const KONJ2: Raw[] = [
   B('konj2', 'Я хотел бы тебе помочь.', 'Ich würde dir gern helfen', 'würde + gern + Infinitiv; helfen + Dativ (dir)', ['Ich würde gern dir helfen']),
 ];
 
+// ── Konjunktiv II + Modalverben (Gegenwart / Vergangenheit) ─────────────────────
+const KM = (ru: string, de: string, reason: string, alts: string[] = []): Raw => B('konj2modal', ru, de, reason, alts);
+const KMC = (ru: string, de: string, answer: string, options: string[], reason: string): Raw =>
+  ({ ...C(ru, de, answer, options, reason), topic: 'konj2modal' });
+const KONJ2MODAL: Raw[] = [
+  // Gegenwart: Modalverb im Konjunktiv II + Infinitiv
+  KM('Тебе следовало бы больше спать.', 'Du solltest mehr schlafen', 'Совет сейчас: sollte (K II от sollen) + Infinitiv в конце'),
+  KM('Мы могли бы завтра пойти в кино.', 'Wir könnten morgen ins Kino gehen', 'Возможность/предложение: könnte + Infinitiv', ['Morgen könnten wir ins Kino gehen']),
+  KM('Тогда тебе пришлось бы рано вставать.', 'Dann müsstest du früh aufstehen', 'müsste (с умлаутом!) = «пришлось бы»; musste без умлаута — Präteritum'),
+  KM('Можно мне открыть окно? (очень вежливо)', 'Dürfte ich das Fenster öffnen', 'Вежливая просьба: dürfte + Infinitiv'),
+  KM('Вам следовало бы сходить к врачу.', 'Sie sollten zum Arzt gehen', 'Совет: sollten + Infinitiv'),
+  KM('Я мог бы тебе помочь.', 'Ich könnte dir helfen', 'könnte + Infinitiv; helfen + Dativ'),
+  // Vergangenheit: hätte + Infinitiv + Modalverb (Infinitiv)
+  KM('Это тебе надо было сделать.', 'Das hättest du machen müssen', 'Упрёк о прошлом: hätte + Infinitiv + müssen (модальный — тоже в Infinitiv, не gemusst!)', ['Du hättest das machen müssen']),
+  KM('Это тебе следовало сделать.', 'Das hättest du machen sollen', 'hätte + Infinitiv + sollen: «следовало бы, но не сделал»', ['Du hättest das machen sollen']),
+  KM('Ты мог бы купить еду.', 'Du hättest das Essen kaufen können', 'Упущенная возможность: hätte + Infinitiv + können'),
+  KM('Мне следовало ему позвонить.', 'Ich hätte ihn anrufen sollen', 'hätte + anrufen + sollen; отделяемая приставка не отделяется в Infinitiv'),
+  KM('Мы могли бы прийти раньше.', 'Wir hätten früher kommen können', 'С модальным всегда hätte, даже у kommen (не wären!)'),
+  KM('Ему не нужно было платить так много.', 'Er hätte nicht so viel bezahlen müssen', 'nicht müssen = «не нужно было»; nicht перед группой Infinitiv'),
+  KM('Тебе не следовало этого говорить.', 'Das hättest du nicht sagen sollen', 'hätte + nicht + Infinitiv + sollen', ['Du hättest das nicht sagen sollen']),
+  KM('Мы могли бы поехать на поезде.', 'Wir hätten mit dem Zug fahren können', 'fahren обычно с sein, но с модальным — hätten + fahren + können'),
+  // Umformung: Tatsache -> Vorwurf / verpasste Möglichkeit
+  KM('Перестрой (müssen): «Du hast nicht gelernt.»', 'Du hättest lernen müssen', 'Факт → упрёк: hätte + Infinitiv + müssen'),
+  KM('Перестрой (können): «Wir sind nicht ans Meer gefahren.»', 'Wir hätten ans Meer fahren können', 'sind gefahren → hätten … fahren können: с модальным вспомогательный всегда haben'),
+  KM('Перестрой (sollen): «Sie hat den Termin vergessen.»', 'Sie hätte den Termin nicht vergessen sollen', 'Совет задним числом: hätte + nicht + Infinitiv + sollen'),
+  KM('Перестрой (müssen): «Ich habe zu spät angerufen.»', 'Ich hätte früher anrufen müssen', 'zu spät → früher; hätte + anrufen + müssen'),
+  KM('Перестрой (dürfen): «Er hat das Auto genommen, obwohl es verboten war.»', 'Er hätte das Auto nicht nehmen dürfen', 'Запрет в прошлом: hätte + nicht + Infinitiv + dürfen'),
+  // Gegenwart <-> Vergangenheit
+  KM('В прошедшее: «Du solltest mehr Wasser trinken.»', 'Du hättest mehr Wasser trinken sollen', 'solltest + Inf. → hättest + Inf. + sollen'),
+  KM('В прошедшее: «Wir könnten zusammen essen.»', 'Wir hätten zusammen essen können', 'könnten + Inf. → hätten + Inf. + können'),
+  KM('В настоящее: «Du hättest das Fenster schließen müssen.»', 'Du müsstest das Fenster schließen', 'hättest … schließen müssen → müsstest … schließen'),
+  KM('В прошедшее (без модального): «Ich würde dir helfen.»', 'Ich hätte dir geholfen', 'Без модального: würde + Inf. → hätte + Partizip II'),
+  // Nebensatz: hätte steht VOR den beiden Infinitiven
+  KM('Я знаю, что мне следовало прийти раньше.', 'Ich weiß, dass ich früher hätte kommen sollen', 'Nebensatz: hätte стоит ПЕРЕД двумя инфинитивами (hätte kommen sollen), не в самом конце'),
+  KM('Он сказал, что мы могли бы ему позвонить.', 'Er hat gesagt, dass wir ihn hätten anrufen können', 'dass … hätten + anrufen + können: двойной инфинитив в конце, hätten перед ним'),
+  KM('Если бы мне пришлось работать, я бы не пришёл.', 'Wenn ich hätte arbeiten müssen, wäre ich nicht gekommen', 'wenn-Satz: hätte перед arbeiten müssen; главное: wäre + gekommen', ['Ich wäre nicht gekommen, wenn ich hätte arbeiten müssen']),
+  KM('Я не знал, что мне надо было это купить.', 'Ich wusste nicht, dass ich das hätte kaufen müssen', 'Nebensatz: … hätte kaufen müssen'),
+  // Vergangenheit ohne Modalverb (zum Vergleich)
+  KM('Я бы это купил (тогда).', 'Ich hätte das gekauft', 'Без модального: hätte + Partizip II', ['Das hätte ich gekauft']),
+  KM('Мы бы пришли, если бы знали.', 'Wir wären gekommen, wenn wir es gewusst hätten', 'kommen → wäre + Partizip II; wissen → hätte gewusst', ['Wenn wir es gewusst hätten, wären wir gekommen']),
+  KM('Она бы поехала с нами.', 'Sie wäre mit uns gefahren', 'Без модального fahren → wäre + gefahren (с модальным было бы hätte … fahren können)'),
+  // konnte / könnte / hätte … können
+  KMC('Вчера я не смог прийти.', 'Gestern ___ ich nicht kommen.', 'konnte', ['konnte', 'könnte', 'hätte', 'kann'], 'Реальный факт в прошлом → Präteritum konnte (без умлаута)'),
+  KMC('Я мог бы прийти завтра.', 'Ich ___ morgen kommen.', 'könnte', ['konnte', 'könnte', 'hätte', 'kann'], 'Возможность сейчас/в будущем → Konjunktiv II könnte (с умлаутом)'),
+  KMC('Я мог бы прийти вчера (но не пришёл).', 'Ich ___ gestern kommen können.', 'hätte', ['hätte', 'könnte', 'konnte', 'wäre'], 'Нереальное прошлое с модальным → hätte + Inf. + können'),
+  KMC('Тебе надо было позвонить.', 'Du ___ anrufen müssen.', 'hättest', ['hättest', 'musstest', 'müsstest', 'wärst'], 'Упрёк о прошлом: hättest … anrufen müssen'),
+  KMC('Раньше мне приходилось много работать.', 'Früher ___ ich viel arbeiten.', 'musste', ['musste', 'müsste', 'hätte', 'muss'], 'Реальный факт в прошлом → Präteritum musste (без умлаута)'),
+  KMC('Тогда мне пришлось бы много работать.', 'Dann ___ ich viel arbeiten.', 'müsste', ['musste', 'müsste', 'hätte', 'muss'], 'Гипотеза → Konjunktiv II müsste (с умлаутом)'),
+];
+
 // ── Relativsätze ──────────────────────────────────────────────────────────────
 const RELATIVE: Raw[] = [
   B('relative', 'Мужчина, который живёт рядом, — врач.', 'Der Mann, der nebenan wohnt, ist Arzt', 'Relativpronomen: род — как у существительного (der), падеж — по роли в Relativsatz (Nominativ); глагол в конце'),
@@ -246,7 +297,7 @@ const INFZU: Raw[] = [
   B('infzu', 'Она предложила пойти в кино.', 'Sie hat vorgeschlagen, ins Kino zu gehen', 'vorschlagen + Infinitiv с zu; zu перед gehen'),
 ];
 
-const RAW: Raw[] = [...TENSES, ...PASSIVE, ...CONJ, ...WORDORDER, ...MODAL, ...KONJ2, ...RELATIVE, ...INFZU];
+const RAW: Raw[] = [...TENSES, ...PASSIVE, ...CONJ, ...WORDORDER, ...MODAL, ...KONJ2, ...KONJ2MODAL, ...RELATIVE, ...INFZU];
 
 const counters: Record<string, number> = {};
 export const DRILL_ITEMS: DrillItem[] = RAW.map((r) => {
