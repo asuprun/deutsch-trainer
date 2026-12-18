@@ -14,7 +14,8 @@ const PUBLIC_PATHS = [
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p))) {
+  // nur exakter Pfad oder Unterpfad - reines startsWith(p) liess z.B. /login-xyz ohne Passwort durch
+  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     return NextResponse.next();
   }
 
