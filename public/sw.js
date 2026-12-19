@@ -1,4 +1,4 @@
-const CACHE = 'dt-v3';
+const CACHE = 'dt-v4';
 const PRECACHE = ['/', '/review', '/cards', '/upload'];
 
 self.addEventListener('install', (e) => {
@@ -38,7 +38,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Остальное (JS/CSS с хешем в имени, картинки) — stale-while-revalidate
+  // Nur unveraenderliche Build-Dateien und Icons cachen; RSC-Antworten (?_rsc) u. a. nie,
+  // sonst passen nach einem Deploy alte Daten nicht zu neuen JS-Chunks ("t.cva is not a function")
+  const statisch = url.pathname.startsWith('/_next/static/') || /\.(png|svg|ico|webp)$/.test(url.pathname);
+  if (!statisch || url.searchParams.has('_rsc') || e.request.headers.get('RSC')) return;
+
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(e.request);
