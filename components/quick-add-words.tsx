@@ -134,7 +134,7 @@ export function QuickAddWords({ open, onClose, onSaved }: QuickAddWordsProps) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
-      <SheetContent side="bottom" className="h-[85vh] flex flex-col gap-0 p-0" showCloseButton={false}>
+      <SheetContent side="bottom" className="data-[side=bottom]:h-[85dvh] flex flex-col gap-0 p-0" showCloseButton={false}>
         <SheetHeader className="px-4 pt-4 pb-3 border-b shrink-0">
           <div className="flex items-center gap-2">
             {step === 'preview' && (
