@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useI18n } from '@/lib/i18n/context';
+import { isTrennbar } from '@/lib/verbs/trennbar';
 
 type Example = { de: string; ru: string };
 
@@ -54,10 +56,11 @@ export default function CardEditPage({ params }: PageProps) {
   // Verb mit Präposition (Rektion)
   const [praep, setPraep] = useState('');
   const [kasus, setKasus] = useState('');
+  const [trennbar, setTrennbar] = useState(false);
 
   // Signatur des gespeicherten Stands → ungespeicherte Änderungen erkennen
   const [savedSig, setSavedSig] = useState('');
-  const sig = JSON.stringify([front, back, wordType, gender, plural, mnemonic, tagsInput, examples, praep, kasus]);
+  const sig = JSON.stringify([front, back, wordType, gender, plural, mnemonic, tagsInput, examples, praep, kasus, trennbar]);
   const dirty = !!card && sig !== savedSig;
 
   // Tab schließen / Seite neu laden mit offenen Änderungen
@@ -92,7 +95,8 @@ export default function CardEditPage({ params }: PageProps) {
         const f = (c.forms ?? {}) as Record<string, unknown>;
         setPraep((f.praeposition as string) ?? '');
         setKasus((f.kasus as string) ?? '');
-        setSavedSig(JSON.stringify([c.front, c.back, c.word_type ?? '', c.gender ?? '', c.plural ?? '', c.mnemonic ?? '', (c.tags ?? []).join(', '), c.examples ?? [], (f.praeposition as string) ?? '', (f.kasus as string) ?? '']));
+        setTrennbar(isTrennbar(f.trennbar));
+        setSavedSig(JSON.stringify([c.front, c.back, c.word_type ?? '', c.gender ?? '', c.plural ?? '', c.mnemonic ?? '', (c.tags ?? []).join(', '), c.examples ?? [], (f.praeposition as string) ?? '', (f.kasus as string) ?? '', isTrennbar(f.trennbar)]));
       } catch (e) {
         toast.error(t('card_load_error'), {
           description: e instanceof Error ? e.message : '',
@@ -127,6 +131,7 @@ export default function CardEditPage({ params }: PageProps) {
       if (wordType === 'verb') {
         if (praep.trim()) forms.praeposition = praep.trim().toLowerCase(); else delete forms.praeposition;
         if (kasus) forms.kasus = kasus; else delete forms.kasus;
+        forms.trennbar = trennbar;
       }
 
       const body: Record<string, unknown> = {
@@ -306,6 +311,13 @@ export default function CardEditPage({ params }: PageProps) {
                 <option value="Genitiv">Genitiv</option>
               </select>
             </div>
+          </div>
+        )}
+
+        {wordType === 'verb' && (
+          <div className="flex items-center gap-2">
+            <Checkbox id="trennbar" checked={trennbar} onCheckedChange={(v) => setTrennbar(v === true)} />
+            <Label htmlFor="trennbar">{t('card_label_trennbar')}</Label>
           </div>
         )}
 

@@ -5,6 +5,7 @@ import { TTSButton } from '@/components/tts-button';
 import { Badge } from '@/components/ui/badge';
 import { useTTSContext } from '@/lib/tts-context';
 import { cn, stripArticle } from '@/lib/utils';
+import { isTrennbar } from '@/lib/verbs/trennbar';
 import { useI18n } from '@/lib/i18n/context';
 
 const GENDER_COLOR: Record<string, string> = {
@@ -143,7 +144,7 @@ type Forms = {
   praeteritum?: string;
   partizip_2?: string;
   hilfsverb?: string;
-  trennbar?: boolean;
+  trennbar?: unknown;
   komparativ?: string;
   superlativ?: string;
 };
@@ -160,7 +161,7 @@ export function CardForms({ card }: { card: ReviewCardData }) {
             {forms.praesens && ` · ${forms.praesens}`}
             {' · '}{forms.praeteritum} · {forms.partizip_2}
             {forms.hilfsverb && ` · ${forms.hilfsverb}`}
-            {forms.trennbar && ` · ${t('revcard_verb_sep')}`}
+            {isTrennbar(forms.trennbar) && ` · ${t('revcard_verb_sep')}`}
           </div>
         )}
         {forms?.komparativ && (

@@ -35,7 +35,7 @@ const responseSchema: ResponseSchema = {
               praeteritum:  { type: SchemaType.STRING },
               partizip_2:   { type: SchemaType.STRING },
               hilfsverb:    { type: SchemaType.STRING },
-              trennbar:     { type: SchemaType.STRING },
+              trennbar:     { type: SchemaType.BOOLEAN },
               praeposition: { type: SchemaType.STRING },
               kasus:        { type: SchemaType.STRING },
               komparativ:   { type: SchemaType.STRING },
